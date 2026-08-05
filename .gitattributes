@@ -1,0 +1,5 @@
+# scripts/generate_dataset.py writes LF on every platform so the same seed gives
+# a byte-identical dataset everywhere. Pin the checkout to match: with Windows
+# autocrlf the files would come back as CRLF, the regenerated ones would be LF,
+# and CI would see all five tables as modified on every run.
+data/*.csv text eol=lf

@@ -1,0 +1,61 @@
+product_id,product_name,product_category,temperature_class,unit_cost_eur,shelf_life_days,is_critical
+PRD-200,Capsule line 01,Capsule,ambient,18.54,660,0
+PRD-201,Diagnostic kit line 02,Diagnostic kit,cold chain,30.34,122,0
+PRD-202,Tablet line 03,Tablet,ambient,43.93,979,0
+PRD-203,Diagnostic kit line 04,Diagnostic kit,cold chain,45.13,165,0
+PRD-204,Sterile liquid line 05,Sterile liquid,cold chain,27.04,332,0
+PRD-205,Capsule line 06,Capsule,ambient,15.23,883,0
+PRD-206,Tablet line 07,Tablet,ambient,12.99,1028,0
+PRD-207,Cream line 08,Cream,ambient,44.08,702,1
+PRD-208,Sterile liquid line 09,Sterile liquid,cold chain,45.38,224,0
+PRD-209,Tablet line 10,Tablet,ambient,35.86,971,1
+PRD-210,Diagnostic kit line 11,Diagnostic kit,cold chain,21.2,224,0
+PRD-211,Cream line 12,Cream,ambient,8.31,557,0
+PRD-212,Tablet line 13,Tablet,ambient,20.61,978,0
+PRD-213,Sterile liquid line 14,Sterile liquid,cold chain,40.68,308,0
+PRD-214,Sterile liquid line 15,Sterile liquid,cold chain,45.69,209,0
+PRD-215,Tablet line 16,Tablet,ambient,32.12,947,0
+PRD-216,Tablet line 17,Tablet,ambient,31.14,762,1
+PRD-217,Tablet line 18,Tablet,ambient,13.3,837,0
+PRD-218,Tablet line 19,Tablet,ambient,38.66,1010,1
+PRD-219,Tablet line 20,Tablet,ambient,38.38,1065,0
+PRD-220,Cream line 21,Cream,ambient,33.21,428,0
+PRD-221,Tablet line 22,Tablet,ambient,37.89,1029,0
+PRD-222,Tablet line 23,Tablet,ambient,39.06,804,0
+PRD-223,Sterile liquid line 24,Sterile liquid,cold chain,18.95,293,0
+PRD-224,Tablet line 25,Tablet,ambient,30.91,938,0
+PRD-225,Sterile liquid line 26,Sterile liquid,cold chain,32.19,322,0
+PRD-226,Sterile liquid line 27,Sterile liquid,cold chain,26.78,182,1
+PRD-227,Capsule line 28,Capsule,ambient,21.42,629,1
+PRD-228,Cream line 29,Cream,ambient,0.43,522,0
+PRD-229,Diagnostic kit line 30,Diagnostic kit,cold chain,42.71,185,0
+PRD-230,Capsule line 31,Capsule,ambient,38.93,656,1
+PRD-231,Capsule line 32,Capsule,ambient,4.28,697,1
+PRD-232,Cream line 33,Cream,ambient,4.41,429,0
+PRD-233,Tablet line 34,Tablet,ambient,40.34,889,0
+PRD-234,Capsule line 35,Capsule,ambient,42.61,847,0
+PRD-235,Tablet line 36,Tablet,ambient,34.87,985,0
+PRD-236,Cream line 37,Cream,ambient,37.18,650,1
+PRD-237,Tablet line 38,Tablet,ambient,36.34,748,0
+PRD-238,Tablet line 39,Tablet,ambient,16.14,1072,0
+PRD-239,Capsule line 40,Capsule,ambient,41.95,780,0
+PRD-240,Cream line 41,Cream,ambient,9.84,554,1
+PRD-241,Tablet line 42,Tablet,ambient,37.78,972,1
+PRD-242,Capsule line 43,Capsule,ambient,0.62,895,0
+PRD-243,Cream line 44,Cream,ambient,0.65,687,0
+PRD-244,Tablet line 45,Tablet,ambient,16.63,880,1
+PRD-245,Diagnostic kit line 46,Diagnostic kit,cold chain,3.35,217,0
+PRD-246,Cream line 47,Cream,ambient,42.48,589,1
+PRD-247,Tablet line 48,Tablet,ambient,7.19,753,0
+PRD-248,Diagnostic kit line 49,Diagnostic kit,cold chain,42.94,150,0
+PRD-249,Cream line 50,Cream,ambient,36.85,498,0
+PRD-250,Tablet line 51,Tablet,ambient,22.84,825,0
+PRD-251,Capsule line 52,Capsule,ambient,37.56,748,0
+PRD-252,Capsule line 53,Capsule,ambient,3.63,556,0
+PRD-253,Tablet line 54,Tablet,ambient,7.56,875,0
+PRD-254,Capsule line 55,Capsule,ambient,30.13,588,0
+PRD-255,Cream line 56,Cream,ambient,21.03,696,0
+PRD-256,Diagnostic kit line 57,Diagnostic kit,cold chain,2.77,248,0
+PRD-257,Tablet line 58,Tablet,ambient,16.26,735,0
+PRD-258,Tablet line 59,Tablet,ambient,14.68,834,0
+PRD-259,Sterile liquid line 60,Sterile liquid,cold chain,45.97,290,0

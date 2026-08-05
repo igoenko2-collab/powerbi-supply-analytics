@@ -1,0 +1,206 @@
+// ===========================================================================
+// DAX library for the supply-chain model.
+//
+// Paste the calculated columns into the corresponding table, the measures into
+// a dedicated "_Measures" table. Definitions mirror sql/01_views.sql on purpose:
+// "on time", "in full" and the 2% tolerance must mean the same thing in the
+// database and in the report, or the two will disagree in front of the business.
+//
+// Model relationships (see docs/data_model.md):
+//   dim_date[date]      1 -> * fact_purchase_orders[order_date]     (active)
+//   dim_date[date]      1 -> * fact_purchase_orders[delivery_date]  (inactive)
+//   dim_date[date]      1 -> * fact_inventory_batches[expiry_date]  (inactive)
+//   dim_supplier[supplier_id] 1 -> * both facts
+//   dim_product[product_id]   1 -> * both facts
+// ===========================================================================
+
+
+// ---------------------------------------------------------------------------
+// CALCULATED COLUMNS -- fact_purchase_orders
+// ---------------------------------------------------------------------------
+
+Lead Time Days =
+VAR Delivered = fact_purchase_orders[delivery_date]
+RETURN IF ( NOT ISBLANK ( Delivered ), DATEDIFF ( fact_purchase_orders[order_date], Delivered, DAY ) )
+
+Delay Days =
+VAR Delivered = fact_purchase_orders[delivery_date]
+RETURN IF ( NOT ISBLANK ( Delivered ), DATEDIFF ( fact_purchase_orders[promised_date], Delivered, DAY ) )
+
+Is On Time =
+IF (
+    ISBLANK ( fact_purchase_orders[delivery_date] ),
+    BLANK (),                                    // an open order is not yet late
+    IF ( fact_purchase_orders[delivery_date] <= fact_purchase_orders[promised_date], 1, 0 )
+)
+
+Is In Full =
+IF (
+    ISBLANK ( fact_purchase_orders[delivery_date] ),
+    BLANK (),
+    IF ( fact_purchase_orders[delivered_qty] >= fact_purchase_orders[ordered_qty] * 0.98, 1, 0 )
+)
+
+Is OTIF =
+IF (
+    ISBLANK ( fact_purchase_orders[delivery_date] ),
+    BLANK (),
+    IF ( fact_purchase_orders[Is On Time] = 1 && fact_purchase_orders[Is In Full] = 1, 1, 0 )
+)
+
+
+// ---------------------------------------------------------------------------
+// CALCULATED COLUMNS -- fact_inventory_batches
+// ---------------------------------------------------------------------------
+
+Days To Expiry = DATEDIFF ( TODAY (), fact_inventory_batches[expiry_date], DAY )
+
+Expiry Bucket =
+VAR Days = fact_inventory_batches[Days To Expiry]
+RETURN
+    SWITCH (
+        TRUE (),
+        Days < 0,   "0 expired",
+        Days <= 90, "1 within 90 days",
+        Days <= 180,"2 within 180 days",
+        Days <= 365,"3 within 12 months",
+        "4 beyond 12 months"
+    )
+
+
+// ---------------------------------------------------------------------------
+// BASE MEASURES
+// ---------------------------------------------------------------------------
+
+Orders = COUNTROWS ( fact_purchase_orders )
+
+Delivered Orders =
+CALCULATE ( [Orders], NOT ISBLANK ( fact_purchase_orders[delivery_date] ) )
+
+Open Orders = [Orders] - [Delivered Orders]
+
+Total Spend = SUM ( fact_purchase_orders[order_value_eur] )
+
+Suppliers = DISTINCTCOUNT ( fact_purchase_orders[supplier_id] )
+
+
+// ---------------------------------------------------------------------------
+// DELIVERY PERFORMANCE
+// Divide against the delivered population only: including open orders in the
+// denominator understates performance at every month boundary.
+// ---------------------------------------------------------------------------
+
+On Time % =
+DIVIDE ( SUM ( fact_purchase_orders[Is On Time] ), [Delivered Orders] )
+
+In Full % =
+DIVIDE ( SUM ( fact_purchase_orders[Is In Full] ), [Delivered Orders] )
+
+OTIF % =
+DIVIDE ( SUM ( fact_purchase_orders[Is OTIF] ), [Delivered Orders] )
+
+Avg Lead Time =
+AVERAGE ( fact_purchase_orders[Lead Time Days] )
+
+Median Lead Time =
+MEDIANX ( fact_purchase_orders, fact_purchase_orders[Lead Time Days] )
+
+// The tail is what breaks production planning, so P90 belongs next to the median.
+P90 Lead Time =
+PERCENTILEX.INC ( fact_purchase_orders, fact_purchase_orders[Lead Time Days], 0.9 )
+
+Lead Time Spread = [P90 Lead Time] - [Median Lead Time]
+
+Avg Delay Days =
+CALCULATE (
+    AVERAGE ( fact_purchase_orders[Delay Days] ),
+    fact_purchase_orders[Is On Time] = 0
+)
+
+Late Spend =
+CALCULATE ( [Total Spend], fact_purchase_orders[Is On Time] = 0 )
+
+Late Spend % = DIVIDE ( [Late Spend], [Total Spend] )
+
+
+// ---------------------------------------------------------------------------
+// TIME INTELLIGENCE
+// ---------------------------------------------------------------------------
+
+OTIF % PY =
+CALCULATE ( [OTIF %], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+
+OTIF % vs PY = [OTIF %] - [OTIF % PY]
+
+OTIF % R3M =
+CALCULATE (
+    [OTIF %],
+    DATESINPERIOD ( dim_date[date], MAX ( dim_date[date] ), -3, MONTH )
+)
+
+// Delivery-date view of the same figure, via the inactive relationship: useful
+// when the question is "what arrived in July", not "what was ordered in July".
+OTIF % by Delivery Date =
+CALCULATE (
+    [OTIF %],
+    USERELATIONSHIP ( dim_date[date], fact_purchase_orders[delivery_date] )
+)
+
+
+// ---------------------------------------------------------------------------
+// INVENTORY AND EXPIRY RISK
+// ---------------------------------------------------------------------------
+
+Stock Value = SUM ( fact_inventory_batches[stock_value_eur] )
+
+Released Stock Value =
+CALCULATE ( [Stock Value], fact_inventory_batches[qc_status] = "released" )
+
+Expired Stock Value =
+CALCULATE ( [Stock Value], fact_inventory_batches[Days To Expiry] < 0 )
+
+Stock At Risk 90d =
+CALCULATE (
+    [Stock Value],
+    fact_inventory_batches[Days To Expiry] >= 0,
+    fact_inventory_batches[Days To Expiry] <= 90
+)
+
+Stock At Risk 90d % = DIVIDE ( [Stock At Risk 90d], [Stock Value] )
+
+// Write-off exposure = what has already expired plus what will expire before it
+// can plausibly be consumed. The threshold is the planning horizon, not a law.
+Write-off Exposure = [Expired Stock Value] + [Stock At Risk 90d]
+
+Critical Stock At Risk =
+CALCULATE ( [Stock At Risk 90d], dim_product[is_critical] = 1 )
+
+
+// ---------------------------------------------------------------------------
+// SUPPLIER RANKING
+// ---------------------------------------------------------------------------
+
+Supplier Rank by OTIF =
+IF (
+    HASONEVALUE ( dim_supplier[supplier_id] ),
+    RANKX ( ALLSELECTED ( dim_supplier[supplier_name] ), [OTIF %], , ASC, DENSE )
+)
+
+// Spend flowing through suppliers below the target service level: the number
+// that turns a service problem into a procurement conversation.
+Spend At Underperforming Suppliers =
+VAR Target = 0.90
+RETURN
+    SUMX (
+        VALUES ( dim_supplier[supplier_id] ),
+        IF ( [OTIF %] < Target, [Total Spend], 0 )
+    )
+
+Top 5 Supplier Spend Share =
+VAR TopSuppliers =
+    TOPN ( 5, ALLSELECTED ( dim_supplier[supplier_id] ), [Total Spend], DESC )
+RETURN
+    DIVIDE (
+        CALCULATE ( [Total Spend], TopSuppliers ),
+        CALCULATE ( [Total Spend], ALLSELECTED ( dim_supplier[supplier_id] ) )
+    )

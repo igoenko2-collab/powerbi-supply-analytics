@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: The committed dataset must load into the declared schema
+        # The keys and CHECK constraints in sql/00_schema.sql are enforced during
+        # the load, so this step fails if the generator ever produces a fact row
+        # the model does not allow.
+        run: python scripts/build_warehouse.py
+
+      - name: Regenerating the dataset must reproduce the committed CSVs
+        # The seed is fixed, so anything else means the generator stopped being
+        # deterministic and every figure in the README is unreproducible.
+        run: |
+          python scripts/generate_dataset.py
+          git diff --exit-code --stat -- data/
+
+      - name: Reporting queries
+        run: python scripts/build_warehouse.py --run-kpi
