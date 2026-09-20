@@ -83,6 +83,9 @@ Total Spend = SUM ( fact_purchase_orders[order_value_eur] )
 
 Suppliers = DISTINCTCOUNT ( fact_purchase_orders[supplier_id] )
 
+// Which data the page is built on -- the expiry buckets are only as current
+// as the last refresh, see docs/data_model.md.
+Data as of = "Stand: " & FORMAT ( MAX ( fact_purchase_orders[order_date] ), "DD.MM.YYYY" )
 
 // ---------------------------------------------------------------------------
 // DELIVERY PERFORMANCE

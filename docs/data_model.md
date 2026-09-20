@@ -106,10 +106,23 @@ material. The tolerance is defined once in `sql/01_views.sql` and once in
 differs between the database and the dashboard is worse than no service level.
 
 **Expiry buckets are calculated against a fixed reporting date** (2026-07-24) in SQL
-so results are reproducible, and against `TODAY()` in DAX so the report stays live.
-On the SQL side that date lives in exactly one place, the `v_reporting_date` view:
-five copies of a date across the bucket boundaries is five chances to change four
-of them.
+so results are reproducible, and against `TODAY()` in DAX. On the SQL side that date
+lives in exactly one place, the `v_reporting_date` view: five copies of a date across
+the bucket boundaries is five chances to change four of them.
+
+`TODAY()` does not make the report live, and the difference matters. `Days To Expiry`
+is a *calculated column*, so it is evaluated when the model refreshes, not when the
+report is queried, and the buckets then hold that value until the next refresh. A
+dataset on a daily scheduled refresh is accurate to the day; a `.pbix` opened a month
+later without refreshing shows buckets measured against a date a month in the past,
+and nothing on the page says so. The `Data as of` measure is there to make the
+underlying data date visible on every page. Making the buckets genuinely dynamic
+means dynamic segmentation — a disconnected bucket table and a measure instead of a
+column — which is a larger change than this model needs today.
+
+Because the two sides use different reference dates, the expiry figures in SQL and in
+DAX are expected to differ; the delivery-performance figures, which depend on no
+reference date, are not.
 
 **The star schema is enforced, not just documented.** The keys drawn above are
 declared in `sql/00_schema.sql` and checked during the load, along with the business
