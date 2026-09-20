@@ -200,10 +200,10 @@ CALCULATE ( [Stock At Risk 90d], dim_product[is_critical] = 1 )
 // SUPPLIER RANKING
 // ---------------------------------------------------------------------------
 
-Supplier Rank by OTIF =
+Supplier Rank by OTIF = 
 IF (
     HASONEVALUE ( dim_supplier[supplier_id] ),
-    RANKX ( ALLSELECTED ( dim_supplier[supplier_name] ), [OTIF %], , ASC, DENSE )
+    RANKX ( ALLSELECTED ( dim_supplier[supplier_id] ), [OTIF %], , ASC, DENSE )
 )
 
 // Spend flowing through suppliers below the target service level: the number
