@@ -118,10 +118,13 @@ CALCULATE (
 )
 
 Late Spend =
-CALCULATE ( [Total Spend], fact_purchase_orders[Is On Time] = 0 )
+CALCULATE (
+    [Total Spend],
+    fact_purchase_orders[Is On Time] = 0,
+    NOT ISBLANK ( fact_purchase_orders[delivery_date] )
+)
 
 Late Spend % = DIVIDE ( [Late Spend], [Total Spend] )
-
 
 // ---------------------------------------------------------------------------
 // TIME INTELLIGENCE
