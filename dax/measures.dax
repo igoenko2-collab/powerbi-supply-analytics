@@ -102,12 +102,21 @@ DIVIDE ( SUM ( fact_purchase_orders[Is OTIF] ), [Delivered Orders] )
 Avg Lead Time =
 AVERAGE ( fact_purchase_orders[Lead Time Days] )
 
-Median Lead Time =
-MEDIANX ( fact_purchase_orders, fact_purchase_orders[Lead Time Days] )
+Median Lead Time = 
+MEDIANX(FILTER(
+    fact_purchase_orders, NOT ISBLANK(
+    fact_purchase_orders[Lead Time Days])), 
+    fact_purchase_orders[Lead Time Days]
+)
 
 // The tail is what breaks production planning, so P90 belongs next to the median.
-P90 Lead Time =
-PERCENTILEX.INC ( fact_purchase_orders, fact_purchase_orders[Lead Time Days], 0.9 )
+
+P90 Lead Time = 
+PERCENTILEX.INC(FILTER(
+    fact_purchase_orders, NOT ISBLANK(
+    fact_purchase_orders[Lead Time Days])), 
+    fact_purchase_orders[Lead Time Days], 0.9
+)
 
 Lead Time Spread = [P90 Lead Time] - [Median Lead Time]
 
