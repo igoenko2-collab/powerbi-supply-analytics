@@ -169,13 +169,18 @@ Released Stock Value =
 CALCULATE ( [Stock Value], fact_inventory_batches[qc_status] = "released" )
 
 Expired Stock Value =
-CALCULATE ( [Stock Value], fact_inventory_batches[Days To Expiry] < 0 )
+CALCULATE (
+    [Stock Value],
+    fact_inventory_batches[Days To Expiry] < 0,
+    fact_inventory_batches[qc_status] = "released"
+)
 
 Stock At Risk 90d =
 CALCULATE (
     [Stock Value],
     fact_inventory_batches[Days To Expiry] >= 0,
-    fact_inventory_batches[Days To Expiry] <= 90
+    fact_inventory_batches[Days To Expiry] <= 90,
+    fact_inventory_batches[qc_status] = "released"
 )
 
 Stock At Risk 90d % = DIVIDE ( [Stock At Risk 90d], [Stock Value] )
