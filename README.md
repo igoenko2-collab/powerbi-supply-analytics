@@ -35,8 +35,8 @@ capacity during the Q4 peak rather than at a deteriorating supplier base.
 
 The ranking that matters is not "worst OTIF" but "worst OTIF weighted by spend". One
 German active-ingredient supplier combines 54.5% OTIF with EUR 13.0m of spend, EUR 5.5m
-of it delivered late — a single supplier conversation worth more than the rest of the
-long tail combined.
+of it delivered late — the largest late spend of any supplier, about 1.5 times the
+next one (EUR 3.6m), which makes it the first supplier conversation to have.
 
 ![Expiry risk](docs/img/expiry_risk.png)
 
