@@ -50,7 +50,7 @@ def make_dim_date(start: date, end: date) -> pd.DataFrame:
     frame["year_month"] = frame["date"].dt.strftime("%Y-%m")
     frame["iso_week"] = frame["date"].dt.isocalendar().week.astype(int)
     frame["day_name"] = frame["date"].dt.strftime("%a")
-    frame["is_working_day"] = (~frame["date"].dt.dayofweek.isin([5, 6])).astype(int)
+    frame["is_working_day"] = (~frame["date"].dt.day_of_week.isin([5, 6])).astype(int)
     frame["is_month_end"] = frame["date"].dt.is_month_end.astype(int)
     frame["date"] = frame["date"].dt.strftime("%Y-%m-%d")
     return frame[["date_id", "date", "year", "quarter", "month", "month_name",
